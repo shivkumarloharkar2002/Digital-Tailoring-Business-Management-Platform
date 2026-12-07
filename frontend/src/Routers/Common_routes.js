@@ -38,147 +38,71 @@ import StichForm from "../View/StritForm/StritForm";
 
 
 const routes = createBrowserRouter([
-
+  // Public Routes
   {
-    path: '/',
-    element: <Login />
+    path: "/",
+    element: <Login />,
   },
   {
     path: "/register",
-    element: <Register />
-  },
-  {
-    path: '/home',
-    element: (<ProtectedRoute> <Home /> </ProtectedRoute>)
-  },
-  {
-    path: '/profile',
-    element: (<ProtectedRoute> <Profile /> </ProtectedRoute>)
-  },
-  {
-    path: '/about',
-    element: <About />
-  },
-  {
-    path: '/customerinfo',
-    element: <AddCustomer />
-  },
-  {
-    path: '/selectcategory',
-    element: <SelectCategory />
-  },
-  {
-    path: '/choosefabric',
-    element: <SelectFabric />
-  },
-  {
-    path: '/fabricform',
-    element: <FabricForm />
-  },
-  {
-    path: '/addmeasurement',
-    element: <Measurement />
+    element: (
+      <ProtectedRoute role="admin">
+        <Register />
+      </ProtectedRoute>
+    ),
   },
 
+  // Protected Routes
   {
-    path: '/seecustomer_details',
-    element: <ViewCustomer />
-  },
-  {
-    path: '/viewcategory/:id',
-    element: <ViewCategory />
-  },
+    element: <ProtectedRoute />,
+    children: [
+      { path: "/home", element: <Home /> },
+      { path: "/profile", element: <Profile /> },
+      { path: "/about", element: <About /> },
 
-  {
-    path: '/order',
-    element: <TodayOrder />
-  },
-  {
-    path: '/orderslip',
-    element: <Orders />
-  },
-  {
-    path: '/gallery',
-    element: <Gallery />
-  },
-  {
-    path: '/galleryform',
-    element: <GalleryForm />
-  },
-  {
-    path: '/NextGalleryCard/:id',
-    element: <NextGalleryCard />
-  },
-  {
-    path: '/totalorders',
-    element: <TotalOrderingPage />
-  },
+      { path: "/customerinfo", element: <AddCustomer /> },
+      { path: "/selectcategory", element: <SelectCategory /> },
+      { path: "/choosefabric", element: <SelectFabric /> },
+      { path: "/fabricform", element: <FabricForm /> },
+      { path: "/addmeasurement", element: <Measurement /> },
 
-  {
-    path: "/invoice",
-    element: <Invoice />
+      { path: "/seecustomer_details", element: <ViewCustomer /> },
+      { path: "/viewcategory/:id", element: <ViewCategory /> },
+
+      { path: "/order", element: <TodayOrder /> },
+      { path: "/orderslip", element: <Orders /> },
+
+      { path: "/gallery", element: <Gallery /> },
+      { path: "/galleryform", element: <GalleryForm /> },
+      { path: "/NextGalleryCard/:id", element: <NextGalleryCard /> },
+
+      { path: "/totalorders", element: <TotalOrderingPage /> },
+
+      { path: "/invoice", element: <Invoice /> },
+      { path: "/invoiceInfo/:id", element: <InvoiceInfo /> },
+
+      { path: "/readymade", element: <ReadyMade /> },
+      { path: "/ready/:id", element: <Ready /> },
+      { path: "/readymadeform", element: <ReadymadeForm /> },
+
+      { path: "/orderdetail", element: <AssignOrder /> },
+
+      { path: "/performance", element: <Performance /> },
+      { path: "/userperformance/:id", element: <UserPerformance /> },
+      { path: "/allperformance", element: <CombinedPerformance /> },
+
+      { path: "/updatestatus/:id", element: <Update_status /> },
+      { path: "/manageorder", element: <Manage_order /> },
+
+      { path: "/fabricdetails", element: <FabricFV /> },
+      { path: "/readymadedetails", element: <ReadymadeFV /> },
+      { path: "/gallerydetails", element: <GalleryFV /> },
+      { path: "/manage", element: <Manage /> },
+
+      { path: "/stichform", element: <StichForm /> },
+    ],
   },
-  {
-    path: '/invoiceInfo/:id',
-    element: <InvoiceInfo />
-  },
-  {
-    path: '/readymade',
-    element: <ReadyMade />
-  },
-  {
-    path: '/ready/:id',
-    element: <Ready />
-  },
-  {
-    path: '/readymadeform',
-    element: <ReadymadeForm />
-  },
-  {
-    path: '/orderdetail',
-    element: <AssignOrder />
-  },
-  {
-    path: '/performance',
-    element: <Performance />
-  },
-  {
-    path: '/userperformance/:id',
-    element: <UserPerformance />
-  },
-  {
-    path:'/allperformance',
-    element:<CombinedPerformance/>
-  },
-  {
-    path: '/updatestatus/:id',
-    element: <Update_status />
-  },
-  {
-    path: '/manageorder',
-    element: <Manage_order />
-  },
-  {
-    path:'/fabricdetails',
-    element:<FabricFV/>
-  },
-  {
-    path:'/readymadedetails',
-    element:<ReadymadeFV/>
-  },
-  {
-    path:'/gallerydetails',
-    element:<GalleryFV/>
-  },
-  {
-    path:'/manage',
-    element:<Manage/>
-  },
-  {
-    path:'/stichform',
-    element:<StichForm/>
-  }
-])
+]);
 
 function CommonRoutes() {
   return <RouterProvider router={routes} />

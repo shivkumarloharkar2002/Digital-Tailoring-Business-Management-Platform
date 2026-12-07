@@ -67,27 +67,6 @@ export default function Orders() {
     )
     const clothData = localStorage.getItem('cloth');
     console.log(clothData)
-
-    // const [itemType, setItemType] = useState('pant');
-    // const getStitchRate = (itemType) => {
-    //     switch (itemType) {
-    //         case 'shirt':
-    //             return 400.00;
-    //         case 'pant':
-    //             return 500.00;
-    //         case 'kurta':
-    //             return 500.00;
-    //         case 'payjama':
-    //             return 500.00;
-    //         case 'safari':
-    //             return 1200.00;
-    //         default:
-    //             return 0.00; // Default rate for unknown types
-    //     }
-    // };
-
-    // const [stitchRate, setStitchRate] = useState(getStitchRate(clothData))
-
     const [cgstRate, setCgstRate] = useState(9); // Default rate of 9%
     const [sgstRate, setSgstRate] = useState(9); // Default rate of 9%
 
@@ -144,12 +123,10 @@ export default function Orders() {
         const calculatedCgst = (discountedPrice * cgstRate) / 100;
         const calculatedSgst = (discountedPrice * sgstRate) / 100;
         const total = discountedPrice + calculatedCgst + calculatedSgst;
-
         setCgst(calculatedCgst);
         setSgst(calculatedSgst);
         setTotalAmount(total);
         setdiscountprice(discountedPrice)
-
     };
     // targetdate
     const [targetdate, Settargetdate] = useState()
@@ -160,7 +137,7 @@ export default function Orders() {
 
             const createorderdata = await axiosInstance.post("orderroutes/addorder", {
 
-                customer_id: customerData._id, user_id: userData._id, discount: discount, measurement_id: measureData._id, cloth_type: fabricdata.cloth_type, fabric_price: fabricdata.price, cloth_stich: stitchRate, quantity: count, actualprice: clothfabric, discounted_price: discountprice, discount: discount, cgstRate: cgstRate, cgstprice: cgstprice, sgstRate: sgstRate, sgstprice: cgstprice, total: totalAmount, targetDate: targetdate,
+                customer_id: customerData._id, user_id: userData.id, discount: discount, measurement_id: measureData._id, cloth_type: fabricdata.cloth_type, fabric_price: fabricdata.price, cloth_stich: stitchRate, quantity: count, actualprice: clothfabric, discounted_price: discountprice, discount: discount, cgstRate: cgstRate, cgstprice: cgstprice, sgstRate: sgstRate, sgstprice: sgstprice, total: totalAmount, targetDate: targetdate,
                 fabric_type:fabricdata.title,name:customerData.name, 
                 phone:customerData.phone, 
             })

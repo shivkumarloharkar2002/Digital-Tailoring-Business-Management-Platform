@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import "./Register.css";
 import axios from "axios";
 // import { useNavigate } from "react-router-dom";
@@ -131,10 +131,6 @@ function Register() {
     }
     alert("Delete Successfully");
   };
-
-  useEffect(() => {
-    getUser();
-  }, []);
 
   return (
     <div>

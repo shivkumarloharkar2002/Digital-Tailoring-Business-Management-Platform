@@ -1,128 +1,127 @@
 import Measurement from "../models/Measurementmodel.js";
 
-export const addShirtMeasurement = async (req, res) => {
-  const { category, collar, height, sleeve, chest, waist, sholder } = req.body;
-
+export const addShirtMeasurement = async (req, res, next) => {
   try {
+    const { category, collar, height, sleeve, chest, waist, sholder } = req.body;
+
     const measureData = await Measurement.create({
-      category: category,
-      collar: collar,
-      height: height,
-      sleeve: sleeve,
-      chest: chest,
-      waist: waist,
-      sholder: sholder,
+      category,
+      collar,
+      height,
+      sleeve,
+      chest,
+      waist,
+      sholder,
     });
-    res.status(200).json({
+
+    return res.status(201).json({
       success: true,
       msg: "measurement add",
       data: measureData,
     });
   } catch (error) {
-    res.send(error);
+    next(error);
   }
 };
 
-export const addPantMeasurement = async (req, res) => {
-  const {
-    category,
-
-    pantheight,
-    pantwaist,
-    panthibs,
-    pantabdomen,
-    pantthigh,
-    pantknee,
-    pantcalf,
-    pantinstep,
-  } = req.body;
-
+export const addPantMeasurement = async (req, res, next) => {
   try {
-    const measureData = await Measurement.create({
-      category: category,
+    const {
+      category,
+      pantheight,
+      pantwaist,
+      panthibs,
+      pantabdomen,
+      pantthigh,
+      pantknee,
+      pantcalf,
+      pantinstep,
+    } = req.body;
 
-      pantheight: pantheight,
-      pantwaist: pantwaist,
-      panthibs: panthibs,
-      pantabdomen: pantabdomen,
-      pantthigh: pantthigh,
-      pantknee: pantknee,
-      pantcalf: pantcalf,
-      pantinstep: pantinstep,
+    const measureData = await Measurement.create({
+      category,
+      pantheight,
+      pantwaist,
+      panthibs,
+      pantabdomen,
+      pantthigh,
+      pantknee,
+      pantcalf,
+      pantinstep,
     });
-    res.status(200).json({
+
+    return res.status(201).json({
       success: true,
       msg: "measurement add",
       data: measureData,
     });
   } catch (error) {
-    res.send(error);
+    next(error);
   }
 };
 
-
-
-export const addSafariMeasurement = async (req, res) => {
-  const {
-    category,
-
-    safaricollar,
-    safarichest,
-    safarishirtwaist,
-    safarisleeve,
-    safarisholder,
-    safaritrouserwaist,
-    safaritrouserhip,
-    safaritrouserthigh,
-  } = req.body;
-
+export const addSafariMeasurement = async (req, res, next) => {
   try {
-    const measureData = await Measurement.create({
-      category: category,
+    const {
+      category,
+      safaricollar,
+      safarichest,
+      safarishirtwaist,
+      safarisleeve,
+      safarisholder,
+      safaritrouserwaist,
+      safaritrouserhip,
+      safaritrouserthigh,
+    } = req.body;
 
-      safaricollar: safaricollar,
-      safarichest: safarichest,
-      safarishirtwaist: safarishirtwaist,
-      safarisleeve: safarisleeve,
-      safarisholder: safarisholder,
-      safaritrouserwaist: safaritrouserwaist,
-      safaritrouserhip: safaritrouserhip,
-      safaritrouserthigh: safaritrouserthigh,
+    const measureData = await Measurement.create({
+      category,
+      safaricollar,
+      safarichest,
+      safarishirtwaist,
+      safarisleeve,
+      safarisholder,
+      safaritrouserwaist,
+      safaritrouserhip,
+      safaritrouserthigh,
     });
-    res.status(200).json({
+
+    return res.status(201).json({
       success: true,
       msg: "measurement add",
       data: measureData,
     });
   } catch (error) {
-    res.send(error);
+    next(error);
   }
 };
 
 // get all
-export const GetMeasurementDatas = async (req, res) => {
-  const GetAllData = await Measurement.find();
-  res.json({
-    success: true,
-    msg: " All Gallery Data Fetched Successfully",
-    data: GetAllData,
-  });
+export const GetMeasurementDatas = async (req, res, next) => {
+  try {
+    const GetAllData = await Measurement.find();
+    return res.json({
+      success: true,
+      msg: "All Measurement Data Fetched Successfully",
+      data: GetAllData,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 // get one
-export const GetMeasurementData = async (req, res) => {
+export const GetMeasurementData = async (req, res, next) => {
   try {
     const { _id } = req.params;
     const oneData = await Measurement.findOne({ _id: _id });
 
-    res.json({
+    return res.json({
       success: true,
-      data: oneData,
       msg: "Find data successfully...",
+      data: oneData,
     });
   } catch (error) {
-    res.json({
-      msg: error.message,
-    });
+    next(error);
   }
 };

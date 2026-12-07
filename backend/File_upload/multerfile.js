@@ -12,4 +12,22 @@ const storage = multer.diskStorage({
     }
   })
 
- export const upload = multer({ storage: storage })
+// Only images are accepted, and the file must not exceed 5MB
+const fileFilter = (req, file, cb) => {
+  if (file.mimetype && file.mimetype.startsWith("image/")) {
+    return cb(null, true)
+  }
+
+  const error = new Error("Only image files are allowed")
+  error.status = 400
+  return cb(error)
+}
+
+export const upload = multer({
+  storage: storage,
+  fileFilter: fileFilter,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB
+    files: 1
+  }
+})

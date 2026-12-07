@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import img from "./../../assets/Login/login-email.png";
 
 function Profile() {
-  const profileData = JSON.parse(localStorage.getItem("user"));
+  const profileData = JSON.parse(localStorage.getItem("user")) || {};
   console.log(profileData);
 
   return (
@@ -21,13 +21,12 @@ function Profile() {
       <h1 className="profile-head">Profile</h1> 
 
       <div className="profile-box">
-        <img src={profileData.img} alt="" className="profile-box-img" />
+        <img src={profileData.img || img} alt="" className="profile-box-img" />
         <div className="profile-box-para">
           <h2 className="profile-box-para-head">
-            Name: {profileData.username}
+            Name: {profileData.name}
           </h2>
-          <h2 className="profile-box-para-head">Email: {profileData.email}</h2>
-          <h2 className="profile-box-para-head">Phone: {profileData.phone}</h2>
+          <h2 className="profile-box-para-head">User ID: {profileData.id}</h2>
           <h2 className="profile-box-para-head">Role: {profileData.role}</h2>
         </div>
       </div>

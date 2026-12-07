@@ -1,131 +1,119 @@
-
-import { v2 as cloudinary } from "cloudinary"
 import Uploadoncloudinary from "../File_upload/Coudinaryfile.js"
+import { deleteFromCloudinary } from "../File_upload/Deletefromcloudinary.js"
 import Fabricmodel from "../models/fabric_model.js"
 
-
-export const AddFabric = async (req, res) => {
-
-    console.log("this is file", req.file.path)
-
-    const imgurl = await Uploadoncloudinary(req.file.path)
-
-    const fabric_id = "fabricId" + Math.floor((Math.random() * 10000000))
-
-    const { title, color, price, cloth_type, fabric_type, pattern } = req.body
-
+export const AddFabric = async (req, res, next) => {
     try {
+        const imgurl = req.file ? await Uploadoncloudinary(req.file.path) : undefined
+        const fabric_id = "fabricId" + Math.floor((Math.random() * 10000000))
+        const { title, color, price, cloth_type, fabric_type, pattern } = req.body
 
         const fabricdata = await Fabricmodel.create({
-            title, color, price, cloth_type, fabric_type, pattern,
+            title,
+            color,
+            price,
+            cloth_type,
+            fabric_type,
+            pattern,
             "img1": imgurl,
             fabric_id
         })
-        res.json({
-            success: true,
-            data: fabricdata,
-            msg: `fabric added`
-        })
 
+        return res.status(201).json({
+            success: true,
+            msg: "fabric added",
+            data: fabricdata
+        })
     }
     catch (e) {
-        res.send(e)
+        next(e)
     }
 }
 
-export const getallfabric = async (req, res) => {
-    const alldata = await Fabricmodel.find()
-    res.json({
-        success: true,
-        msg: "all fabric",
-        data: alldata
-    })
+export const getallfabric = async (req, res, next) => {
+    try {
+        const alldata = await Fabricmodel.find()
+        return res.json({
+            success: true,
+            msg: "all fabric",
+            data: alldata
+        })
+    }
+    catch (e) {
+        next(e)
+    }
 }
 
-
-// export const deletefabric = async (req, res) => {
-//     const  {id} = req.params
-//     try {
-//         const fabric = await Fabricmodel.deleteOne({ _id: id })
-//         res.json({
-//             data: fabric,
-//             msg: "deleted success"
-//         })
-//         const deleted = await cloudinary.uploader.destroy(fabric.img1)
-//         console.log(deleted)
-//     }
-//     catch (e) {
-//         console.log(e)
-//     }
-// }
-
-
-export const deletefabric = async (req, res) => {
+export const deletefabric = async (req, res, next) => {
     const { id } = req.params
     try {
-        const fabric = await Fabricmodel.findById(id);
+        const fabric = await Fabricmodel.findById(id)
         if (!fabric) {
             return res.status(404).json({
+                success: false,
                 msg: "Fabric not found"
-            });
-        }
-        console.log(fabric)
-
-        const imageUrl = fabric.img1;
-
-        const publicId = imageUrl.split('/').pop().split('.')[0]; // Extract ID from URL
-        console.log(publicId)
-
-        const deleteImage = await cloudinary.uploader.destroy(publicId);  //aplyala image delte karnyasathi public id pahije aste (imageurl secureurl dili hoti tymule trim karavi lagli)
-        console.log(deleteImage)
-        
-        // Check if the image was successfully deleted
-        if (deleteImage.result !== 'ok') {
-            return res.status(500).json({
-                msg: "Error deleting image from Cloudinary",
-                error: deleteImage
-            });
+            })
         }
 
-        // Delete the document from MongoDB
-        const deleteDocument = await Fabricmodel.deleteOne({ _id: id });
-        res.json({
-            data: deleteDocument,
-            msg: "Fabric deleted successfully"
-        });
+        if (fabric.img1) {
+            const deleteImage = await deleteFromCloudinary(fabric.img1)
+
+            if (deleteImage.result !== "ok") {
+                return res.status(500).json({
+                    success: false,
+                    msg: "Error deleting image from Cloudinary",
+                    data: deleteImage
+                })
+            }
+        }
+
+        const deleteDocument = await Fabricmodel.deleteOne({ _id: id })
+        return res.json({
+            success: true,
+            msg: "Fabric deleted successfully",
+            data: deleteDocument
+        })
     }
     catch (e) {
-        console.log(e)
+        next(e)
     }
 }
 
-
-export const Updatefabric = async (req, res) => {
-    console.log("this is file", req.file.path)
-
-    const imgurl = await Uploadoncloudinary(req.file.path)
-
-    const { id, title, color, price, cloth_type, fabric_type, pattern } = req.body
-
+export const Updatefabric = async (req, res, next) => {
     try {
+        const { id, title, color, price, cloth_type, fabric_type, pattern } = req.body
+
+        const updateFields = {
+            title,
+            price,
+            color,
+            cloth_type,
+            fabric_type,
+            pattern
+        }
+
+        if (req.file) {
+            updateFields.img1 = await Uploadoncloudinary(req.file.path)
+        }
+
         const updated = await Fabricmodel.updateOne({ _id: id }, {
-            $set: {
-                "title": title,
-                "price": price,
-                "color": color,
-                "cloth_type": cloth_type,
-                "fabric_type": fabric_type,
-                "pattern": pattern,
-                "img1":imgurl
-            }
+            $set: updateFields
         })
-        res.json({
+
+        if (updated.matchedCount === 0) {
+            return res.status(404).json({
+                success: false,
+                msg: "Fabric not found"
+            })
+        }
+
+        return res.json({
             success: true,
-            data: updated,
-            msg: `${title} is updated`
+            msg: `${title} is updated`,
+            data: updated
         })
     }
     catch (e) {
-        console.log(e)
+        next(e)
     }
 }

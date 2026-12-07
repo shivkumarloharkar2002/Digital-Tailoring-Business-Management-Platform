@@ -4,7 +4,6 @@ import logo from "./../../assets/Login/logo.png";
 import loginLogo from "./../../assets/Login/login-logo.jpg";
 import emailImg from "./../../assets/Login/login-email.jpg";
 import passImg from "./../../assets/Login/login-pass.jpg";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -26,12 +25,18 @@ function Login() {
         } 
       );
       if (logData.status === 200) {
-        localStorage.setItem("user", JSON.stringify(logData.data.data));
+        const { token, data } = logData.data;
+        localStorage.setItem("token", token);
+        localStorage.setItem(
+          "user",
+          JSON.stringify({ id: data.id, name: data.name, role: data.role })
+        );
         toast("Login Successfully");
         navigate("/home");
         console.log(logData);
       }
-    } catch {
+    } catch(e) {
+      console.log(e);
       toast.error("Invalid Email or Password");
     }
   };

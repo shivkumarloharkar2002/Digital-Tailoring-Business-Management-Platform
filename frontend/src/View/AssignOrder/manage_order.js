@@ -14,7 +14,6 @@ export default function Manage_order() {
     const [getAllData, setGetAllData] = useState([]);
     // category
     const [type, setType] = useState("shirt"); 
-
     const getData = async () => {
         const getNote = await axiosInstance.get(
             `orderroutes/getallorder`
@@ -22,25 +21,13 @@ export default function Manage_order() {
         setGetAllData(getNote.data.data);
     };
     console.log(getAllData);
-
-    // const searchData = getAllData.filter((data) => {
-    //   return (
-    //     data.customer_id.name.toLowerCase().includes(search.toLowerCase()) ||
-    //     data.createdAt.toLowerCase().includes(search.toLowerCase())
-    //   );
-    // });
-
     useEffect(() => {
         getData();
     }, []);
-
     const navigate = useNavigate()
-
-
     const goToUpdatePage = (id) => {
         navigate(`/updatestatus/${id}`); // Navigate to the update status page with the ID
     };
-
     return (
         <div>
             <Header />
@@ -53,15 +40,10 @@ export default function Manage_order() {
                 <ul type="none" className="order_list" >
                     <div className="ppp">
                         <li onClick={() => { setType("all"); }} className="pp" >     All  </li>
-
                         <li onClick={() => { setType("shirt"); }} className="pp">    Shirt  </li>
-
                         <li onClick={() => { setType("pant"); }} className="pp" >    Pant</li>
-
                         <li onClick={() => { setType("kurta"); }} className="pp"> Kurta</li>
-
                         <li onClick={() => { setType("pyjama"); }} className="pp">    Pyjama </li>
-
                         <li onClick={() => { setType("safari"); }} className="pp">    Suit Safari</li>
                     </div>
                 </ul>

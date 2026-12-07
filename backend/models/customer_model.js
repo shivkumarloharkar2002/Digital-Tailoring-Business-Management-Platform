@@ -8,7 +8,6 @@ const CustomerSchema = new Schema({
         type: String,
         required: true
     },
-
     phone: {
         type: Number,
         minlength: 10,
@@ -18,12 +17,10 @@ const CustomerSchema = new Schema({
     address: {
         type: String,
     },
-
     email: {
         type: String,
 
     },
-
     measurement_id: [{ type: Schema.Types.ObjectId, ref: 'Measurement' }],
     // measurement_id: [String],
 
@@ -31,7 +28,6 @@ const CustomerSchema = new Schema({
     // order_id: [String],
 
     fabric_id: { type: mongoose.Schema.Types.ObjectId, ref: "Fabric" }, //check karnyasathi ghetl ahe
-
 },
     {
         timestamps: true

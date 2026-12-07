@@ -1,213 +1,238 @@
+import bcrypt from "bcrypt"
+import jwt from "jsonwebtoken"
 import Uploadoncloudinary from "../File_upload/Coudinaryfile.js"
+import { deleteFromCloudinary } from "../File_upload/Deletefromcloudinary.js"
 import Usermodel from "../models/usermodel.js"
-import { v2 as cloudinary } from "cloudinary"
 
-// export const Userregister = async (req, res) => {
-//     const { user_id, username, phone, email, password, role } = req.body
-//     if (!user_id || !username || !phone || !email || !role || !password) {
-//         return res.json({ msg: "Plase fill all fields" })
-//     }
+const signToken = (user) => {
+    if (!process.env.JWT_SECRET) {
+        throw new Error("JWT_SECRET is not configured on the server")
+    }
+    return jwt.sign(
+        { id: user._id, role: user.role },
+        process.env.JWT_SECRET,
+        { expiresIn: process.env.JWT_EXPIRES_IN || "1d" }
+    )
+}
 
-//     try {
-//         const userdata = await Usermodel.create({
-//             "user_id": user_id,c
-//             "username": username,
-//             "email": email,
-//             "phone": phone,
-//             "password": password,
-//             "role": role
-//         })
-//         res.status(200).json({
-//             success: true,
-//             msg: "user added",
-//             data: userdata,
-
-//         })
-//     }
-//     catch (e) {
-//         res.send(e)
-//     } 
-// }
-// }
+// Never send the password hash back to the client
+const withoutPassword = (user) => {
+    const userObject = user.toObject ? user.toObject() : { ...user }
+    delete userObject.password
+    return userObject
+}
 
 export const Userregister = async (req, res) => {
-console.log("this is file", req.file.path)
-
-const imgurl = await Uploadoncloudinary(req.file.path)
-
-    const user_id = "id" + Math.floor((Math.random()*1000000))
-     const { username, phone, email, password, role } = req.body
-    if (!user_id || !username || !phone || !email || !role || !password) {
-        return res.json({ msg: "Plase fill all fields" })
-    }
-
     try {
+        const { username, phone, email, password, role } = req.body
+
+        if (!username || !phone || !email || !role || !password) {
+            return res.status(400).json({
+                success: false,
+                msg: "Please fill all fields"
+            })
+        }
+
+        const existingUser = await Usermodel.findOne({ email })
+        if (existingUser) {
+            return res.status(400).json({
+                success: false,
+                msg: "A user with this email already exists"
+            })
+        }
+
+        const imgurl = req.file ? await Uploadoncloudinary(req.file.path) : undefined
+        const user_id = "id" + Math.floor((Math.random() * 1000000))
+        const hashedPassword = await bcrypt.hash(password, 10)
+
         const userdata = await Usermodel.create({
-            "user_id": user_id, // aplyaya req.body madhun user_id ghaychi nhi te math random madhun genrate honar age
-            "username": username,
-            "email": email,
-            "phone": phone,
-            "password": password,
-            "role": role,
-            "img":imgurl
+            user_id,
+            username,
+            email,
+            phone,
+            password: hashedPassword,
+            role,
+            img: imgurl
         })
-        res.status(200).json({
+
+        return res.status(201).json({
             success: true,
             msg: "user added",
-            data: userdata,
-
+            data: withoutPassword(userdata)
         })
     }
     catch (e) {
-        res.send(e)
+        console.log(e)
+        if (e.code === 11000) {
+            return res.status(400).json({
+                success: false,
+                msg: "Email or phone number is already registered"
+            })
+        }
+        return res.status(500).json({
+            success: false,
+            msg: e.message || "Failed to register user"
+        })
     }
 }
 
 export const UserLogin = async (req, res) => {
     const { email, password } = req.body
-    if(!email || !password){
-        return res.json({msg:"please fill credential"})
+
+    if (!email || !password) {
+        return res.status(400).json({
+            success: false,
+            msg: "Please fill credentials"
+        })
     }
+
     try {
-        const userlogin = await Usermodel.findOne({ email: email, password: password })
-        if (userlogin) {
-            res.status(200).json({
-                success: true,
-                data: userlogin,
-                msg: `${email} loged successfully`
+        const userlogin = await Usermodel.findOne({ email })
+
+        if (!userlogin) {
+            return res.status(400).json({
+                success: false,
+                msg: "Invalid email or password"
             })
         }
-        else {
-            res.status(400).json({ message: 'Invalid email or password' });
 
+        const isPasswordValid = await bcrypt.compare(password, userlogin.password)
+        if (!isPasswordValid) {
+            return res.status(400).json({
+                success: false,
+                msg: "Invalid email or password"
+            })
         }
-    }
-    catch (e) {
-        res.send(e)
-    }
 
-}
+        const token = signToken(userlogin)
 
-// export const Updateuser = async (req, res) => {
-//     try {
-        
-//     const {id, username, phone, email, password, user_id, role } = req.body  //request body madhey he name use karayche astat
-//         const updateuser = await Usermodel.updateOne({ _id: id }, {
-//             $set: {
-//                 user_id: user_id,
-//                 username: username,
-//                 phone: phone,
-//                 email: email,
-//                 password: password,
-//                 role: role
-//             }
-//         })
-//         res.json({
-//             success: true,
-//             data: updateuser,
-//             msg: `${username} is updated`
-//         })
-//     }
-//     catch (e) {
-//         console.log(e)
-//     }
-// }
-
-export const Updateuser = async (req, res) => {
-    console.log("this is file", req.file.path)
-
-    const imgurl = await Uploadoncloudinary(req.file.path)
-
-    const { username, phone, email, password, user_id, role } = req.body
-    try {
-        const updateuser = await Usermodel.updateOne({ user_id: user_id }, {
-            $set: {
-                username: username,
-                email: email,
-                phone: phone,
-                password: password,
-                role: role,
-                img:imgurl
-            }
-        })
-        res.json({
+        return res.status(200).json({
             success: true,
-            data: updateuser,
-            msg: `${updateuser.username} is updated`
+            token,
+            data: {
+                id: userlogin._id,
+                name: userlogin.username,
+                role: userlogin.role
+            },
+            msg: `${email} loged successfully`
         })
     }
     catch (e) {
         console.log(e)
+        return res.status(500).json({
+            success: false,
+            msg: e.message || "Login failed"
+        })
     }
 }
 
+export const Updateuser = async (req, res) => {
+    const { username, phone, email, password, user_id, role } = req.body
 
-export const Getallusers = async (req, res) => {
+    try {
+        const updateFields = {
+            username,
+            email,
+            phone,
+            role
+        }
 
-    const alldata = await Usermodel.find()
-    res.json({
-        success: true,
-        msg: "All user Fetched",
-        data: alldata
-    })
+        if (password) {
+            updateFields.password = await bcrypt.hash(password, 10)
+        }
+
+        if (req.file) {
+            updateFields.img = await Uploadoncloudinary(req.file.path)
+        }
+
+        const updateuser = await Usermodel.updateOne({ user_id: user_id }, {
+            $set: updateFields
+        })
+
+        if (updateuser.matchedCount === 0) {
+            return res.status(404).json({
+                success: false,
+                msg: "User not found"
+            })
+        }
+
+        return res.json({
+            success: true,
+            data: updateuser,
+            msg: `${username} is updated`
+        })
+    }
+    catch (e) {
+        console.log(e)
+        if (e.code === 11000) {
+            return res.status(400).json({
+                success: false,
+                msg: "Email or phone number is already registered"
+            })
+        }
+        return res.status(500).json({
+            success: false,
+            msg: e.message || "Failed to update user"
+        })
+    }
 }
 
-
-// export const Deleteemployee = async (req,res)=>{
-//     const { id } =req.params
-//     // const id =req.body
-//     try{
-//         const Deleteemp= await Usermodel.deleteOne({ _id: id })
-//         res.json({
-//             data:`${id}`,
-//             data2:Deleteemp,
-//             msg:"Employee removed succefully"
-//         })
-//     }
-//     catch(e){
-//         console.log(e)
-//     }
-// }
-
+export const Getallusers = async (req, res) => {
+    try {
+        const alldata = await Usermodel.find().select("-password")
+        return res.json({
+            success: true,
+            msg: "All user Fetched",
+            data: alldata
+        })
+    }
+    catch (e) {
+        console.log(e)
+        return res.status(500).json({
+            success: false,
+            msg: e.message || "Failed to fetch users"
+        })
+    }
+}
 
 // http://localhost:5555/api/userroutes/deleteuser/:id
-export const Deleteemployee = async (req,res)=>{
-    const  {id} =req.params; //params main name datala hai wo yaha varible main dalneka
-    // const id =req.body
-    try{
+export const Deleteemployee = async (req, res) => {
+    const { id } = req.params
+    try {
         const user = await Usermodel.findById(id);
         if (!user) {
             return res.status(404).json({
-                msg: "Fabric not found"
+                success: false,
+                msg: "User not found"
             });
         }
-        console.log(user)
 
-        const imageUrl = user.img;
+        if (user.img) {
+            const deleteImage = await deleteFromCloudinary(user.img);
 
-        const publicId = imageUrl.split('/').pop().split('.')[0]; // Extract ID from URL
-        console.log(publicId)
-
-        const deleteImage = await cloudinary.uploader.destroy(publicId);  //aplyala image delte karnyasathi public id pahije aste (imageurl secureurl dili hoti tymule trim karavi lagli)
-        console.log(deleteImage)
-
-        // Check if the image was successfully deleted
-        if (deleteImage.result !== 'ok') {
-            return res.status(500).json({
-                msg: "Error deleting image from Cloudinary",
-                error: deleteImage
-            });
+            // Check if the image was successfully deleted
+            if (deleteImage.result !== 'ok') {
+                return res.status(500).json({
+                    success: false,
+                    msg: "Error deleting image from Cloudinary",
+                    data: deleteImage
+                });
+            }
         }
 
         // Delete the document from MongoDB
         const deleteuser = await Usermodel.deleteOne({ _id: id });
-        res.json({
-            success:true,
+        return res.json({
+            success: true,
             data: deleteuser,
             msg: "user deleted successfully"
         });
     }
-    catch(e){
+    catch (e) {
         console.log(e)
+        return res.status(500).json({
+            success: false,
+            msg: e.message || "Failed to delete user"
+        })
     }
 }
